@@ -1,0 +1,27 @@
+# PokéAnalyzer — Sample Test Inputs
+# Copy any of these into the text box and click "ANALYZE & BUILD TEAM"
+# These were used to test and demonstrate the system during development.
+
+=== TEST 1: Sleep & Offense (Anchor: Gengar) ===
+I love Gengar and want a fast offensive team that uses sleep moves to knock out opponents before they can react. I want hard-hitting special attackers that can one shot most things.
+
+=== TEST 2: Full Defensive / Tank Playstyle ===
+Give me the most defensive team possible. I want bulky Pokémon that can take hits, recover HP, and outlast the opponent. I prefer walls and tanks over fast attackers. Resilient and hard to kill.
+
+=== TEST 3: Balanced Coverage Team ===
+I want a well-rounded and versatile team that can handle any situation. Good type coverage, flexible moves, and reliable Pokémon that work in every matchup. Not too aggressive, not too defensive.
+
+=== TEST 4: Speed Sweeper Team ===
+I love fast Pokémon. I want to outspeed everything and sweep before the opponent gets a turn. Glass cannon aggressive playstyle. Hit hard and hit first.
+
+=== TEST 5: Status & Control Playstyle ===
+I prefer controlling the battlefield with status moves. Paralyze, sleep, toxic — I want to cripple opponents and stall them out. Support and utility over raw power.
+
+=== TEST 6: Partial Team Fill-In (Anchor: Snorlax + Tauros) ===
+I already have Snorlax and Tauros on my team. Help me fill the remaining four slots. I want good type coverage and something that can handle Psychic and Water types.
+
+=== TEST 7: Psychic Type Focus ===
+I love Psychic types with high special attack and speed. I want a team built around powerful Psychic attackers that can dominate with special moves.
+
+=== TEST 8: Setup Sweeper Strategy ===
+I want to set up stat boosts like Amnesia or Swords Dance and then sweep the entire team. I prefer Pokémon that can power up and then destroy everything in one go.
