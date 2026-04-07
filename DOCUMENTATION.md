@@ -159,7 +159,28 @@ which Pokémon came close to making the team but were filtered out for type dive
 
 ---
 
-## 8. How to Run the Program
+## 8. Document Input (File Upload)
+
+PokéAnalyzer accepts documents as input — not just typed text.
+
+### Supported File Formats
+| Format | Extension | How it's processed |
+|--------|-----------|-------------------|
+| Plain Text | `.txt` | Read directly as UTF-8 text |
+| PDF Document | `.pdf` | Text extracted page-by-page using `pypdf` |
+| Word Document | `.docx` | Paragraph text extracted using `python-docx` |
+
+### How It Works
+1. The user uploads a file using the **file uploader** at the top of the input section.
+2. The system automatically extracts the text content from the document.
+3. The extracted text is pre-filled into the text area — the user can review or edit it before analyzing.
+4. The analysis then runs exactly as it would with typed text.
+
+This means a trainer could write their team preferences in a Word document or PDF, upload it directly, and receive a full team recommendation — no copy-pasting required.
+
+---
+
+## 9. How to Run the Program
 
 ### Requirements
 - Python 3.10+
@@ -175,16 +196,19 @@ The app will open at `http://localhost:8501` in your browser.
 ### Files
 ```
 pokeanalyzer/
-├── app.py              ← Streamlit web UI
-├── analyzer.py         ← ML backend (TF-IDF + Cosine Similarity engine)
-├── pokemon_data.py     ← Gen 1 Pokémon profile dataset (all 151)
-├── requirements.txt    ← Python dependencies
-└── DOCUMENTATION.md    ← This file
+├── app.py                        ← Streamlit web UI
+├── analyzer.py                   ← ML backend (TF-IDF + Cosine Similarity engine)
+├── pokemon_data.py               ← Gen 1 Pokémon profile dataset (all 151)
+├── requirements.txt              ← Python dependencies
+├── DOCUMENTATION.md              ← This file
+├── sample_inputs.txt             ← Sample .txt input for demo/testing
+├── sample_trainer_profile.docx   ← Sample .docx input for demo/testing
+└── sample_trainer_profile.pdf    ← Sample .pdf input for demo/testing
 ```
 
 ---
 
-## 9. Sample Inputs to Try
+## 10. Sample Inputs to Try
 
 - `"I love Gengar and want a fast offensive team that uses sleep moves"`
 - `"Give me the most defensive team possible with lots of bulk and recovery"`
