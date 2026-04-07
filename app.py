@@ -1,5 +1,5 @@
 """
-PokéAnalyzer - Streamlit Web UI
+PokéTeamBuilder - Streamlit Web UI
 ================================
 A document/text analysis ML application that:
 - Accepts natural language descriptions of a trainer's playstyle, team, or favorite Pokémon
@@ -33,7 +33,7 @@ def extract_text_from_file(uploaded_file):
 
 # ─── Page Config ──────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="PokéAnalyzer",
+    page_title="PokéTeamBuilder",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -244,8 +244,8 @@ def score_bar(score, max_score=100):
 
 
 # ─── Header ───────────────────────────────────────────────────────────────────
-st.markdown('<div class="poke-title">⚡ PokéAnalyzer</div>', unsafe_allow_html=True)
-st.markdown('<div class="poke-subtitle">Gen 1 Team Recommender · Powered by TF-IDF & Cosine Similarity</div>', unsafe_allow_html=True)
+st.markdown('<div class="poke-title">⚡ PokéTeamBuilder</div>', unsafe_allow_html=True)
+st.markdown('<div class="poke-subtitle">Gen 1–9 Team Recommender · Powered by TF-IDF & Cosine Similarity</div>', unsafe_allow_html=True)
 st.markdown('<hr class="gold-divider">', unsafe_allow_html=True)
 
 # ─── Input Section ────────────────────────────────────────────────────────────
@@ -382,6 +382,7 @@ if analyze_btn:
                 "color": TYPE_CIRCLE_BG.get(p["types"][0], "#888"),
                 "eff": p["effectiveness"],
                 "maxScore": max_score,
+                "gen": p.get("gen", 1),
             }
             for p in result["team"]
         ])
@@ -562,7 +563,7 @@ TEAM.forEach(p => {{
       <img src="${{sprite}}" alt="${{p.name}}">
       <div><div class="poke-name">${{p.name}}</div><div>${{typeBadges(p.types)}}</div></div>
     </div>
-    <div class="score-txt">Match Score: <b>${{p.score}}%</b></div>
+    <div class="score-txt">Match Score: <b>${{p.score}}%</b> &nbsp;·&nbsp; <span style="color:#aab4d4;">Gen ${{p.gen}}</span></div>
     <div class="score-bar-bg"><div class="score-bar-fill" style="width:${{pct}}%"></div></div>
     <div class="slot-desc">${{p.description}}</div>`;
   slotGrid.appendChild(card);
@@ -818,13 +819,13 @@ buildGrid('cov-grid', false);
             st.plotly_chart(fig2, use_container_width=True)
 
         # ── How It Works ──
-        with st.expander("⚙️ How PokéAnalyzer Works (Academic Explanation)"):
+        with st.expander("⚙️ How PokéTeamBuilder Works (Academic Explanation)"):
             st.markdown("""
             ### Model: TF-IDF Vectorization + Cosine Similarity
 
             **Step 1 — Profile Corpus**  
-            Each of the 151 Gen 1 Pokémon has a rich text profile describing their role, 
-            playstyle, stats personality, type coverage, strengths, and weaknesses. 
+            Each of the 1025 Gen 1–9 Pokémon has a rich text profile describing their role,
+            playstyle, stats personality, type coverage, strengths, and weaknesses.
             These profiles serve as the "documents" in our corpus.
 
             **Step 2 — TF-IDF Vectorization**  
@@ -855,7 +856,7 @@ buildGrid('cov-grid', false);
 st.markdown('<hr class="gold-divider">', unsafe_allow_html=True)
 st.markdown("""
 <div style="text-align:center; color:#556; font-size:0.78rem; padding-bottom:1rem;">
-    PokéAnalyzer · Gen 1 Text Analysis ML Project · TF-IDF + Cosine Similarity<br>
+    PokéTeamBuilder · Gen 1–9 Text Analysis ML Project · TF-IDF + Cosine Similarity<br>
     Pokémon and all related names are trademarks of Nintendo / Game Freak.
 </div>
 """, unsafe_allow_html=True)

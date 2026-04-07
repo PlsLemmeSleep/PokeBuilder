@@ -2,8 +2,11 @@
 PokéAnalyzer - ML Backend Engine
 =================================
 Uses TF-IDF Vectorization + Cosine Similarity to analyze user input
-and recommend the best Gen 1 Pokémon team based on their described playstyle,
+and recommend the best Pokémon team based on their described playstyle,
 preferred Pokémon, or current team description.
+
+Supports Gen 1–9 (1025 Pokémon) when pokemon_data.csv is present,
+or falls back to the built-in 151 Gen 1 profiles.
 
 Academic Foundation: TF-IDF + Cosine Similarity
 Extensions:
@@ -37,27 +40,31 @@ ROLE_KEYWORDS = {
 
 TYPE_NAMES = [
     "fire", "water", "grass", "electric", "psychic", "ice", "fighting",
-    "ground", "rock", "flying", "bug", "poison", "normal", "ghost", "dragon"
+    "ground", "rock", "flying", "bug", "poison", "normal", "ghost", "dragon",
+    "dark", "steel", "fairy"
 ]
 
-# Gen 1 type chart: attacker_type -> {defender_type -> multiplier}
+# Modern type chart (Gen 6+): attacker_type -> {defender_type -> multiplier}
 # Only non-1x entries listed; missing = 1x
 _GEN1_TYPE_CHART = {
-    "fire":      {"grass": 2, "ice": 2, "bug": 2, "water": 0.5, "fire": 0.5, "rock": 0.5, "dragon": 0.5},
+    "fire":      {"grass": 2, "ice": 2, "bug": 2, "steel": 2, "water": 0.5, "fire": 0.5, "rock": 0.5, "dragon": 0.5},
     "water":     {"fire": 2, "ground": 2, "rock": 2, "water": 0.5, "grass": 0.5, "dragon": 0.5},
-    "grass":     {"water": 2, "ground": 2, "rock": 2, "fire": 0.5, "grass": 0.5, "poison": 0.5, "flying": 0.5, "bug": 0.5, "dragon": 0.5},
+    "grass":     {"water": 2, "ground": 2, "rock": 2, "fire": 0.5, "grass": 0.5, "poison": 0.5, "flying": 0.5, "bug": 0.5, "dragon": 0.5, "steel": 0.5},
     "electric":  {"water": 2, "flying": 2, "grass": 0.5, "electric": 0.5, "dragon": 0.5, "ground": 0},
-    "psychic":   {"fighting": 2, "poison": 2, "psychic": 0.5, "ghost": 0},
-    "ice":       {"grass": 2, "ground": 2, "flying": 2, "dragon": 2, "water": 0.5, "ice": 0.5},
-    "fighting":  {"normal": 2, "ice": 2, "rock": 2, "poison": 0.5, "bug": 0.5, "psychic": 0.5, "flying": 0.5, "ghost": 0},
-    "ground":    {"fire": 2, "electric": 2, "poison": 2, "rock": 2, "grass": 0.5, "bug": 0.5, "flying": 0},
-    "rock":      {"fire": 2, "ice": 2, "flying": 2, "bug": 2, "fighting": 0.5, "ground": 0.5},
-    "flying":    {"grass": 2, "fighting": 2, "bug": 2, "electric": 0.5, "rock": 0.5},
-    "bug":       {"grass": 2, "poison": 2, "psychic": 2, "fire": 0.5, "flying": 0.5, "fighting": 0.5, "ghost": 0.5},
-    "poison":    {"grass": 2, "bug": 2, "poison": 0.5, "ground": 0.5, "rock": 0.5, "ghost": 0.5},
-    "normal":    {"rock": 0.5, "ghost": 0},
-    "ghost":     {"normal": 0, "psychic": 0, "ghost": 2},
-    "dragon":    {"dragon": 2},
+    "psychic":   {"fighting": 2, "poison": 2, "psychic": 0.5, "dark": 0, "steel": 0.5},
+    "ice":       {"grass": 2, "ground": 2, "flying": 2, "dragon": 2, "water": 0.5, "ice": 0.5, "steel": 0.5, "fire": 0.5},
+    "fighting":  {"normal": 2, "ice": 2, "rock": 2, "dark": 2, "steel": 2, "poison": 0.5, "bug": 0.5, "psychic": 0.5, "flying": 0.5, "fairy": 0.5, "ghost": 0},
+    "ground":    {"fire": 2, "electric": 2, "poison": 2, "rock": 2, "steel": 2, "grass": 0.5, "bug": 0.5, "flying": 0},
+    "rock":      {"fire": 2, "ice": 2, "flying": 2, "bug": 2, "fighting": 0.5, "ground": 0.5, "steel": 0.5},
+    "flying":    {"grass": 2, "fighting": 2, "bug": 2, "electric": 0.5, "rock": 0.5, "steel": 0.5},
+    "bug":       {"grass": 2, "psychic": 2, "dark": 2, "fire": 0.5, "flying": 0.5, "fighting": 0.5, "ghost": 0.5, "steel": 0.5, "fairy": 0.5},
+    "poison":    {"grass": 2, "fairy": 2, "poison": 0.5, "ground": 0.5, "rock": 0.5, "ghost": 0.5, "steel": 0},
+    "normal":    {"rock": 0.5, "steel": 0.5, "ghost": 0},
+    "ghost":     {"normal": 0, "ghost": 2, "psychic": 2, "dark": 0.5},
+    "dragon":    {"dragon": 2, "steel": 0.5, "fairy": 0},
+    "dark":      {"psychic": 2, "ghost": 2, "fighting": 0.5, "dark": 0.5, "fairy": 0.5},
+    "steel":     {"ice": 2, "rock": 2, "fairy": 2, "fire": 0.5, "water": 0.5, "electric": 0.5, "steel": 0.5},
+    "fairy":     {"fighting": 2, "dragon": 2, "dark": 2, "fire": 0.5, "poison": 0.5, "steel": 0.5},
 }
 
 
@@ -136,6 +143,7 @@ def score_pokemon(user_input: str) -> list[dict]:
             "types": POKEMON_PROFILES[name]["types"],
             "id": POKEMON_PROFILES[name]["id"],
             "profile": POKEMON_PROFILES[name]["profile"],
+            "gen": POKEMON_PROFILES[name].get("gen", 1),
         })
 
     results.sort(key=lambda x: x["score"], reverse=True)
@@ -266,6 +274,7 @@ def analyze(user_input: str) -> dict:
             "score": round(p["score"] * 100, 2),
             "description": desc,
             "id": p["id"],
+            "gen": p.get("gen", 1),
             "effectiveness": effectiveness,
         })
 

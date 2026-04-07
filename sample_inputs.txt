@@ -1,8 +1,9 @@
-# PokéAnalyzer — Sample Test Inputs
+# PokéTeamBuilder — Sample Test Inputs
 # Copy any of these into the text box and click "ANALYZE & BUILD TEAM"
 # These were used to test and demonstrate the system during development.
+# Covers Pokémon from Gen 1 through Gen 9.
 
-=== TEST 1: Sleep & Offense (Anchor: Gengar) ===
+=== TEST 1: Sleep & Offense — Gen 1 Anchor ===
 I love Gengar and want a fast offensive team that uses sleep moves to knock out opponents before they can react. I want hard-hitting special attackers that can one shot most things.
 
 === TEST 2: Full Defensive / Tank Playstyle ===
@@ -17,11 +18,23 @@ I love fast Pokémon. I want to outspeed everything and sweep before the opponen
 === TEST 5: Status & Control Playstyle ===
 I prefer controlling the battlefield with status moves. Paralyze, sleep, toxic — I want to cripple opponents and stall them out. Support and utility over raw power.
 
-=== TEST 6: Partial Team Fill-In (Anchor: Snorlax + Tauros) ===
-I already have Snorlax and Tauros on my team. Help me fill the remaining four slots. I want good type coverage and something that can handle Psychic and Water types.
+=== TEST 6: Multi-Gen Partial Fill-In (Anchor: Lucario + Garchomp) ===
+I already have Lucario and Garchomp on my team. Help me fill the remaining four slots. I want good type coverage, something bulky to absorb hits, and a fast special attacker.
 
-=== TEST 7: Psychic Type Focus ===
-I love Psychic types with high special attack and speed. I want a team built around powerful Psychic attackers that can dominate with special moves.
+=== TEST 7: Fairy & Psychic Type Focus — Gen 6+ ===
+I love Fairy and Psychic types. I want a team built around powerful Fairy attackers like Sylveon and Togekiss that can dominate with special moves and resist Dragon types.
 
 === TEST 8: Setup Sweeper Strategy ===
-I want to set up stat boosts like Amnesia or Swords Dance and then sweep the entire team. I prefer Pokémon that can power up and then destroy everything in one go.
+I want to set up stat boosts like Swords Dance or Nasty Plot and then sweep the entire team. I prefer Pokémon that can power up and then destroy everything in one go.
+
+=== TEST 9: Dragon & Pseudo-Legendary Team ===
+I want a team full of powerful Dragon types and pseudo-legendaries. Dragonite, Salamence, Garchomp, Hydreigon — I want the strongest and most intimidating team possible with high base stats.
+
+=== TEST 10: Rain Team / Water Offense — Gen 3+ ===
+I want to build a rain-themed offensive team with strong Water type attackers. Swift Swim sweepers, powerful Water moves, and good coverage against Fire and Ground types.
+
+=== TEST 11: Ghost & Dark Trick Room ===
+I love tricky and unpredictable strategies. I want slow but powerful Ghost and Dark types that can work under Trick Room. Pokémon like Hatterene, Mimikyu, and Chandelure that hit hard from low speed.
+
+=== TEST 12: Competitive Mixed Team — Gen 1 to Gen 9 ===
+I want a competitive balanced team mixing old and new Pokémon. I already have Corviknight and Dragapult from Gen 8. Fill the rest with reliable attackers and one defensive anchor that can handle Fairy and Ice types.
