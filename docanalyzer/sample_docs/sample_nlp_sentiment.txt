@@ -1,0 +1,23 @@
+Sentiment Analysis and Opinion Mining Using Transformer Models
+
+Abstract:
+We present a BERT-based framework for fine-grained sentiment analysis across multiple domains including social media, product reviews, and news articles. Our approach achieves state-of-the-art results on benchmark datasets using parameter-efficient fine-tuning methods.
+
+Introduction:
+Sentiment analysis, also known as opinion mining, is a subfield of natural language processing (NLP) focused on identifying and extracting subjective information from text. With the exponential growth of user-generated content on platforms such as Twitter, Reddit, and Amazon, automated sentiment classification has become critical for applications in marketing analytics, customer service automation, and public opinion monitoring.
+
+Traditional machine learning approaches relying on bag-of-words models and support vector machines (SVM) have been largely superseded by deep learning methods, particularly transformer-based language models such as BERT, RoBERTa, and GPT variants.
+
+Methods:
+We fine-tuned BERT-large on four benchmark datasets: SST-2, IMDb, Yelp Polarity, and SemEval 2017 Task 4A. Low-rank adaptation (LoRA) was applied to reduce trainable parameters while maintaining model performance.
+
+A multi-task learning framework was designed to jointly train sentiment classification, aspect-level opinion extraction, and emotion recognition tasks. This allows the model to leverage shared linguistic representations across different sentiment-related tasks.
+
+Results:
+Our BERT-LoRA model achieved 96.1% accuracy on SST-2 and 95.8% on IMDb, competitive with full fine-tuning while using only 2% of the trainable parameters. On SemEval multi-class sentiment tasks, we achieved an F1 score of 0.78, a 4.3% improvement over baseline transformer models.
+
+Analysis:
+Error analysis reveals that the model struggles most with sarcasm, implicit opinions, and domain-specific language (e.g., medical or legal text). Cross-domain generalization remains a significant challenge, as models trained on movie reviews may underperform on technical product reviews.
+
+Conclusion:
+Transformer models combined with parameter-efficient fine-tuning represent the current state of the art in sentiment analysis. Future research directions include multilingual sentiment analysis, multimodal sentiment fusion combining text and images, and development of more interpretable sentiment reasoning models.

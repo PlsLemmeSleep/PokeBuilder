@@ -1,0 +1,12 @@
+Query: Deep Learning for Automated Medical Image Analysis and Clinical Diagnosis
+
+I am researching the use of deep learning models, specifically convolutional neural networks and vision transformers, for automated analysis of medical images. Key areas of interest include:
+
+- Disease detection and classification in radiology images (chest X-rays, CT scans, MRI)
+- Tumor segmentation and boundary detection
+- Computer-aided diagnosis systems
+- Clinical deployment of AI models in hospital settings
+- Performance comparison with radiologist-level accuracy
+- Dataset challenges and annotation strategies for medical imaging
+
+I am particularly interested in papers that address both the technical architecture of the models as well as the clinical applicability, safety, and interpretability of the results.

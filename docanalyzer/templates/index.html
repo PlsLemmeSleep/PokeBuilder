@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Scholar Lens — Intelligent Document Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --rust: #b5451b;
+    --sage: #4a6741;
+    --blue-deep: #1a2744;
+    --mist: #8a9bb0;
+    --line: rgba(13,13,13,0.12);
+    --shadow: 0 4px 24px rgba(13,13,13,0.08);
+    --shadow-lg: 0 12px 48px rgba(13,13,13,0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--blue-deep);
+    color: var(--paper);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--rust), var(--gold));
+  }
+
+  .header-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 48px 40px 40px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+  }
+
+  .logo-area { }
+
+  .logo-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: -1px;
+  }
+
+  h1 span { color: var(--gold); }
+
+  .header-desc {
+    margin-top: 12px;
+    font-size: 15px; font-weight: 300;
+    color: var(--mist); line-height: 1.6;
+    max-width: 520px;
+  }
+
+  .header-badge {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold-light);
+    padding: 12px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 1px;
+    text-align: center; line-height: 1.8;
+    white-space: nowrap;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1200px; margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  /* ── FORM SECTION ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    padding: 32px;
+  }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--mist); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .card-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--line);
+  }
+
+  .card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .card p.sub {
+    font-size: 13px; color: var(--mist);
+    margin-bottom: 24px; line-height: 1.5;
+  }
+
+  textarea {
+    width: 100%; min-height: 160px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; line-height: 1.6;
+    color: var(--ink);
+    resize: vertical;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  textarea:focus { border-color: var(--gold); }
+
+  .divider {
+    display: flex; align-items: center;
+    gap: 12px; margin: 20px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--mist);
+    letter-spacing: 2px;
+  }
+
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px; background: var(--line);
+  }
+
+  .drop-zone {
+    border: 2px dashed var(--line);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--paper);
+    position: relative;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .drop-zone input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .drop-icon {
+    font-size: 28px; margin-bottom: 8px;
+  }
+
+  .drop-text {
+    font-size: 13px; color: var(--mist);
+    line-height: 1.6;
+  }
+
+  .drop-text strong {
+    color: var(--ink); font-weight: 600;
+  }
+
+  .file-list {
+    margin-top: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .file-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-size: 12px;
+  }
+
+  .file-chip .chip-icon { font-size: 16px; }
+  .file-chip .chip-name { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-chip .chip-remove { cursor: pointer; color: var(--mist); transition: color 0.2s; }
+  .file-chip .chip-remove:hover { color: var(--rust); }
+
+  /* ── SUBMIT BUTTON ── */
+  .submit-row {
+    display: flex; justify-content: center;
+    margin-bottom: 56px;
+  }
+
+  .btn-analyze {
+    background: var(--blue-deep);
+    color: var(--paper);
+    border: none; cursor: pointer;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    padding: 20px 64px;
+    letter-spacing: 0.5px;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: var(--shadow);
+  }
+
+  .btn-analyze::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--rust));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .btn-analyze:hover {
+    background: #253561;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .btn-analyze:hover::before { transform: scaleX(1); }
+
+  .btn-analyze:disabled {
+    opacity: 0.5; cursor: not-allowed; transform: none;
+  }
+
+  /* ── LOADING ── */
+  #loading {
+    display: none;
+    text-align: center; padding: 60px 20px;
+  }
+
+  .loading-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--line);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 24px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--mist);
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  /* ── RESULTS ── */
+  #results { display: none; }
+
+  .results-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 24px;
+    padding: 32px 0 24px;
+    border-top: 2px solid var(--ink);
+    margin-bottom: 32px;
+  }
+
+  .results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 900;
+  }
+
+  .query-summary {
+    background: var(--blue-deep);
+    color: var(--paper);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+
+  .query-summary-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--mist); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .query-keywords {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 12px;
+  }
+
+  .kw-tag {
+    background: rgba(201,168,76,0.2);
+    border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold-light);
+    padding: 4px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  .topic-tag {
+    background: rgba(74,103,65,0.3);
+    border: 1px solid rgba(74,103,65,0.5);
+    color: #9dc492;
+    padding: 4px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* ── RESULT CARDS ── */
+  .result-card {
+    background: white;
+    border: 1px solid var(--line);
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.4s ease both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card:nth-child(2) { animation-delay: 0.1s; }
+  .result-card:nth-child(3) { animation-delay: 0.2s; }
+  .result-card:nth-child(4) { animation-delay: 0.3s; }
+  .result-card:nth-child(5) { animation-delay: 0.4s; }
+
+  .result-rank-bar {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 6px;
+  }
+
+  .rank-1 { background: var(--gold); }
+  .rank-2 { background: var(--mist); }
+  .rank-3 { background: #c4a07a; }
+  .rank-other { background: var(--line); }
+
+  .result-inner {
+    padding: 28px 32px 28px 38px;
+  }
+
+  .result-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .result-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .result-rank-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--mist);
+  }
+
+  .score-block {
+    text-align: right;
+  }
+
+  .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px; font-weight: 900;
+    line-height: 1;
+  }
+
+  .score-big.high { color: var(--sage); }
+  .score-big.medium { color: var(--gold); }
+  .score-big.low { color: var(--rust); }
+
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--mist);
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  /* Score breakdown bar */
+  .score-bar-wrap {
+    margin-bottom: 20px;
+  }
+
+  .score-bar-label {
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--mist);
+    letter-spacing: 1px; margin-bottom: 6px;
+  }
+
+  .score-bar-track {
+    height: 6px; background: var(--cream);
+    position: relative; overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%; position: absolute; left: 0; top: 0;
+    transition: width 1s ease;
+  }
+
+  .fill-hybrid { background: linear-gradient(90deg, var(--blue-deep), var(--gold)); }
+  .fill-cosine { background: var(--mist); }
+  .fill-lsa { background: var(--sage); }
+
+  /* Keyword sections */
+  .kw-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .kw-group {}
+  .kw-group-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--mist);
+    margin-bottom: 8px;
+  }
+
+  .kw-pills {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+
+  .pill {
+    padding: 3px 9px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .pill-shared { background: rgba(74,103,65,0.1); border: 1px solid rgba(74,103,65,0.3); color: var(--sage); }
+  .pill-missing { background: rgba(181,69,27,0.1); border: 1px solid rgba(181,69,27,0.3); color: var(--rust); }
+  .pill-extra { background: rgba(26,39,68,0.08); border: 1px solid rgba(26,39,68,0.2); color: var(--blue-deep); }
+
+  /* Recommendation */
+  .recommendation {
+    background: var(--paper);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    margin-top: 20px;
+  }
+
+  .rec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .rec-text {
+    font-size: 14px; line-height: 1.7;
+    color: var(--ink);
+  }
+
+  /* Meta row */
+  .meta-row {
+    display: flex; gap: 20px; align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--mist);
+  }
+
+  .meta-item strong { color: var(--ink); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid var(--line);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--mist);
+    letter-spacing: 1px;
+  }
+
+  /* ── ERROR ── */
+  .error-box {
+    background: rgba(181,69,27,0.08);
+    border: 1px solid rgba(181,69,27,0.3);
+    padding: 20px 24px;
+    color: var(--rust);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .header-inner { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .kw-section { grid-template-columns: 1fr; }
+    main { padding: 32px 20px; }
+    .result-top { grid-template-columns: 1fr; }
+    .score-block { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-eyebrow">⬡ Intelligent Text Analysis System</div>
+      <h1>Scholar<span>Lens</span></h1>
+      <p class="header-desc">
+        Upload a query and a set of documents. The system will analyze relevance using
+        TF-IDF, Cosine Similarity, and Latent Semantic Analysis — then generate ranked,
+        written interpretations of each document's usefulness.
+      </p>
+    </div>
+    <div class="header-badge">
+      TF-IDF<br>+<br>Cosine Similarity<br>+<br>LSA / SVD<br>+<br>Hybrid Scoring
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="form-grid">
+    <!-- Query Card -->
+    <div class="card">
+      <div class="card-label">Step 01 — Define Your Query</div>
+      <h2>Reference / Query</h2>
+      <p class="sub">Type a topic, paste an abstract, or upload a reference document. This is what you are searching for.</p>
+
+      <textarea id="queryText" placeholder="e.g. deep learning approaches for medical image segmentation using convolutional neural networks..."></textarea>
+
+      <div class="divider">or upload</div>
+
+      <div class="drop-zone" id="queryDrop">
+        <input type="file" id="queryFile" accept=".txt,.pdf,.docx"/>
+        <div class="drop-icon">📄</div>
+        <div class="drop-text"><strong>Click to upload</strong> or drag & drop<br>Supports .txt, .pdf, .docx</div>
+      </div>
+      <div id="queryFileChip" class="file-list"></div>
+    </div>
+
+    <!-- Documents Card -->
+    <div class="card">
+      <div class="card-label">Step 02 — Upload Documents</div>
+      <h2>Documents to Analyze</h2>
+      <p class="sub">Upload multiple documents. ScholarLens will rank and analyze each one against your query.</p>
+
+      <div class="drop-zone" id="docDrop" style="min-height:120px;">
+        <input type="file" id="docFiles" accept=".txt,.pdf,.docx" multiple/>
+        <div class="drop-icon">📁</div>
+        <div class="drop-text"><strong>Click to upload</strong> or drag & drop<br>Multiple files supported</div>
+      </div>
+      <div id="docFileList" class="file-list"></div>
+    </div>
+  </div>
+
+  <div class="submit-row">
+    <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
+      Analyze Documents
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Processing documents...</div>
+  </div>
+
+  <!-- Results -->
+  <div id="results"></div>
+</main>
+
+<footer>
+  ScholarLens · Intelligent Document Relevance Analyzer · TF-IDF + LSA + Hybrid Scoring
+</footer>
+
+<script>
+// ── FILE MANAGEMENT ──
+let queryFileObj = null;
+let docFilesArr = [];
+
+document.getElementById('queryFile').addEventListener('change', function() {
+  if (this.files[0]) {
+    queryFileObj = this.files[0];
+    renderQueryChip();
+  }
+});
+
+document.getElementById('docFiles').addEventListener('change', function() {
+  for (let f of this.files) docFilesArr.push(f);
+  renderDocChips();
+});
+
+function renderQueryChip() {
+  const el = document.getElementById('queryFileChip');
+  if (!queryFileObj) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="file-chip">
+    <span class="chip-icon">📄</span>
+    <span class="chip-name">${queryFileObj.name}</span>
+    <span class="chip-remove" onclick="queryFileObj=null;renderQueryChip();">✕</span>
+  </div>`;
+}
+
+function renderDocChips() {
+  const el = document.getElementById('docFileList');
+  el.innerHTML = docFilesArr.map((f, i) => `
+    <div class="file-chip">
+      <span class="chip-icon">📄</span>
+      <span class="chip-name">${f.name}</span>
+      <span class="chip-remove" onclick="docFilesArr.splice(${i},1);renderDocChips();">✕</span>
+    </div>`).join('');
+}
+
+// ── DRAG & DROP ──
+['queryDrop','docDrop'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+  el.addEventListener('drop', e => {
+    e.preventDefault(); el.classList.remove('drag-over');
+    const files = e.dataTransfer.files;
+    if (id === 'queryDrop' && files[0]) { queryFileObj = files[0]; renderQueryChip(); }
+    if (id === 'docDrop') { for (let f of files) docFilesArr.push(f); renderDocChips(); }
+  });
+});
+
+// ── MAIN ANALYSIS ──
+async function runAnalysis() {
+  const queryText = document.getElementById('queryText').value.trim();
+
+  if (!queryText && !queryFileObj) {
+    alert('Please enter a query or upload a query file.');
+    return;
+  }
+  if (docFilesArr.length === 0) {
+    alert('Please upload at least one document to analyze.');
+    return;
+  }
+
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+
+  try {
+    const formData = new FormData();
+    formData.append('query_text', queryText);
+    if (queryFileObj) formData.append('query_file', queryFileObj);
+    for (let f of docFilesArr) formData.append('doc_files', f);
+
+    const res = await fetch('/analyze', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error);
+    renderResults(data);
+
+  } catch (err) {
+    document.getElementById('results').innerHTML = `<div class="error-box">⚠ Error: ${err.message}</div>`;
+    document.getElementById('results').style.display = 'block';
+  } finally {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('analyzeBtn').disabled = false;
+  }
+}
+
+// ── RENDER RESULTS ──
+function renderResults(data) {
+  const el = document.getElementById('results');
+  el.style.display = 'block';
+
+  const queryKwHtml = data.query_keywords.map(k => `<span class="kw-tag">${k}</span>`).join('');
+  const queryTopicHtml = data.query_topics.map(t => `<span class="topic-tag">${t}</span>`).join('');
+
+  let html = `
+    <div class="results-header">
+      <div>
+        <div class="results-title">Analysis Results</div>
+        <div style="font-size:13px;color:var(--mist);margin-top:6px;">${data.results.length} document${data.results.length>1?'s':''} analyzed and ranked</div>
+      </div>
+    </div>
+
+    <div class="query-summary">
+      <div class="query-summary-label">Query Profile</div>
+      <div style="font-size:14px;color:var(--paper);line-height:1.6;margin-bottom:12px;">${data.query_preview}</div>
+      <div style="margin-bottom:8px;">
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--mist);letter-spacing:2px;text-transform:uppercase;margin-right:10px;">Topics</span>
+        ${queryTopicHtml}
+      </div>
+      <div>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--mist);letter-spacing:2px;text-transform:uppercase;margin-right:10px;">Keywords</span>
+        ${queryKwHtml}
+      </div>
+    </div>
+  `;
+
+  data.results.forEach((r, i) => {
+    const scoreClass = r.hybrid_score >= 60 ? 'high' : r.hybrid_score >= 30 ? 'medium' : 'low';
+    const rankClass = r.rank <= 3 ? `rank-${r.rank}` : 'rank-other';
+
+    const sharedHtml = r.shared_keywords.map(k => `<span class="pill pill-shared">${k}</span>`).join('') || '<span style="font-size:11px;color:var(--mist);">—</span>';
+    const missingHtml = r.missing_in_doc.map(k => `<span class="pill pill-missing">${k}</span>`).join('') || '<span style="font-size:11px;color:var(--mist);">none</span>';
+    const extraHtml = r.extra_in_doc.map(k => `<span class="pill pill-extra">${k}</span>`).join('') || '<span style="font-size:11px;color:var(--mist);">none</span>';
+    const topicsHtml = r.topics.map(t => `<span class="topic-tag" style="font-size:10px;">${t}</span>`).join('');
+
+    html += `
+      <div class="result-card" style="animation-delay:${i*0.1}s">
+        <div class="result-rank-bar ${rankClass}"></div>
+        <div class="result-inner">
+
+          <div class="result-top">
+            <div>
+              <div class="result-rank-label">Rank #${r.rank} &nbsp;·&nbsp; ${r.topics.join(' / ')}</div>
+              <div class="result-name">${r.name}</div>
+              <div style="margin-top:8px;">${topicsHtml}</div>
+            </div>
+            <div class="score-block">
+              <div class="score-big ${scoreClass}">${r.hybrid_score.toFixed(1)}%</div>
+              <div class="score-label">Relevance Score</div>
+            </div>
+          </div>
+
+          <div class="score-bar-wrap">
+            <div class="score-bar-label"><span>Hybrid Score (TF-IDF + LSA)</span><span>${r.hybrid_score.toFixed(1)}%</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill fill-hybrid" style="width:${r.hybrid_score}%"></div></div>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-label"><span>TF-IDF Cosine Similarity</span><span>${r.cosine_score.toFixed(1)}%</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill fill-cosine" style="width:${r.cosine_score}%"></div></div>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-label"><span>LSA Semantic Similarity</span><span>${r.lsa_score.toFixed(1)}%</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill fill-lsa" style="width:${r.lsa_score}%"></div></div>
+          </div>
+
+          <div class="kw-section">
+            <div class="kw-group">
+              <div class="kw-group-title">✓ Shared Concepts</div>
+              <div class="kw-pills">${sharedHtml}</div>
+            </div>
+            <div class="kw-group">
+              <div class="kw-group-title">✕ Missing in Document</div>
+              <div class="kw-pills">${missingHtml}</div>
+            </div>
+            <div class="kw-group">
+              <div class="kw-group-title">+ Extra in Document</div>
+              <div class="kw-pills">${extraHtml}</div>
+            </div>
+          </div>
+
+          <div class="recommendation">
+            <div class="rec-label">⬡ Intelligent Recommendation</div>
+            <div class="rec-text">${r.recommendation}</div>
+          </div>
+
+          <div class="meta-row">
+            <div class="meta-item">Words: <strong>${r.word_count.toLocaleString()}</strong></div>
+            <div class="meta-item">Readability: <strong>${r.readability_label}</strong> (${r.readability_score})</div>
+            <div class="meta-item">Top keywords: <strong>${r.keywords.slice(0,5).join(', ')}</strong></div>
+          </div>
+
+        </div>
+      </div>`;
+  });
+
+  el.innerHTML = html;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Animate bars after render
+  setTimeout(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(b => {
+      const w = b.style.width;
+      b.style.width = '0%';
+      setTimeout(() => b.style.width = w, 50);
+    });
+  }, 100);
+}
+</script>
+</body>
+</html>
